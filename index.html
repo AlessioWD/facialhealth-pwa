@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>FacialHealth AI — PWA</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>FacialHealth AI</h1>
+    <span id="connStatus" class="badge badge-offline">Belum dicek</span>
+  </header>
+
+  <main class="container">
+    <!-- Pengaturan Server -->
+    <section class="card">
+      <h2>Pengaturan Server API</h2>
+      <div class="row">
+        <input id="apiUrl" type="url" placeholder="http://192.168.1.4:8080" />
+        <button id="btnCheck" class="btn btn-secondary">Simpan & Tes</button>
+      </div>
+      <p id="settingsMsg" class="muted"></p>
+    </section>
+
+    <!-- Ambil Foto / Upload -->
+    <section class="card">
+      <h2>1. Pemindaian Wajah</h2>
+      <div class="camera-box">
+        <video id="video" autoplay playsinline muted class="hidden"></video>
+        <img id="preview" alt="Preview wajah" class="hidden" />
+        <canvas id="canvas" class="hidden"></canvas>
+      </div>
+      <div class="actions">
+        <button id="btnStartCam" class="btn btn-secondary">Buka Kamera</button>
+        <button id="btnSnap" class="btn btn-primary hidden">Ambil Foto</button>
+        <label class="btn btn-secondary">
+          Pilih File
+          <input id="fileInput" type="file" accept="image/*" capture="user" hidden />
+        </label>
+      </div>
+      <button id="btnAnalyze" class="btn btn-primary full" disabled>Analisis Wajah</button>
+      <p id="analyzeMsg" class="muted"></p>
+      <div id="warnings"></div>
+    </section>
+
+    <!-- Hasil Visual & Anamnesis -->
+    <section id="findingsCard" class="card hidden">
+      <h2>2. Temuan Visual</h2>
+      <div id="findingsGrid" class="grid"></div>
+    </section>
+
+    <section id="questionsCard" class="card hidden">
+      <h2>3. Pertanyaan Anamnesis</h2>
+      <div id="questionsList"></div>
+      <button id="btnDiagnose" class="btn btn-primary full">Lihat Hasil Diagnosa</button>
+    </section>
+
+    <!-- Hasil Diagnosa -->
+    <section id="resultCard" class="card hidden">
+      <h2>4. Ringkasan Skrining</h2>
+      <div id="resultContent"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
