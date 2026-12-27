@@ -20,17 +20,17 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <button id="btnTheme" class="btn btn-secondary" style="padding:6px 9px;font-size:0.85rem;" title="Ganti Tema">🌙</button>
+      <button id="btnTheme" class="btn btn-secondary" style="padding:6px 10px;font-size:0.75rem;" title="Ganti Tema">Gelap</button>
       <button id="btnInstallPwa" class="btn btn-primary hidden" style="padding:6px 10px;font-size:0.75rem;">Install</button>
       <span id="connStatus" class="badge badge-local">Mode Lokal Aktif</span>
     </div>
   </header>
 
   <nav class="tab-nav no-print" aria-label="Navigasi utama">
-    <button class="tab-btn active" data-tab="scan">📷 Scan</button>
-    <button class="tab-btn" data-tab="history">🗂️ Riwayat</button>
-    <button class="tab-btn" data-tab="routine">✅ Rutinitas</button>
-    <button class="tab-btn" data-tab="guide">📖 Panduan</button>
+    <button class="tab-btn active" data-tab="scan">Scan</button>
+    <button class="tab-btn" data-tab="history">Riwayat</button>
+    <button class="tab-btn" data-tab="routine">Rutinitas</button>
+    <button class="tab-btn" data-tab="guide">Panduan</button>
   </nav>
 
   <main class="container">
@@ -38,7 +38,7 @@
     <section class="card card-compact tab-panel" data-panel="scan">
       <details>
         <summary class="settings-summary">
-          <span>⚙️ Pengaturan Server Backend (Opsional)</span>
+          <span>Pengaturan Server Backend (Opsional)</span>
           <span id="backendPill" class="pill pill-offline">Offline</span>
         </summary>
         <div class="settings-body">
@@ -76,12 +76,12 @@
       </div>
 
       <div class="actions">
-        <button id="btnStartCam" class="btn btn-secondary">📷 Buka Kamera</button>
-        <button id="btnSwitchCam" class="btn btn-outline hidden">🔄 Ganti Kamera</button>
-        <button id="btnSnap" class="btn btn-primary hidden">📸 Ambil Foto</button>
-        <button id="btnRetake" class="btn btn-secondary hidden">🔁 Ambil Foto Lagi</button>
+        <button id="btnStartCam" class="btn btn-secondary">Buka Kamera</button>
+        <button id="btnSwitchCam" class="btn btn-outline hidden">Ganti Kamera</button>
+        <button id="btnSnap" class="btn btn-primary hidden">Ambil Foto</button>
+        <button id="btnRetake" class="btn btn-secondary hidden">Ambil Foto Lagi</button>
         <label class="btn btn-secondary file-btn">
-          🖼️ Pilih File
+          Pilih File
           <input id="fileInput" type="file" accept="image/*" hidden />
         </label>
       </div>
@@ -100,7 +100,7 @@
       <div id="multiFaceContainer" class="results-stack"></div>
 
       <div class="card disclaimer-card">
-        <h3>⚠️ Catatan Penting (Bukan Diagnosis Medis)</h3>
+        <h3>Catatan Penting (Bukan Diagnosis Medis)</h3>
         <p>
           Hasil di atas merupakan <strong>indikator visual permukaan kulit</strong> yang dihitung dari nilai warna,
           kecerahan, dan tekstur piksel gambar pada area landmark MediaPipe Face Mesh. Hasil ini
@@ -108,7 +108,7 @@
           Konsultasikan dengan dokter atau dermatolog bila keluhan menetap, memburuk, atau mengganggu aktivitas.
         </p>
         <div class="actions no-print" style="margin-top:12px;">
-          <button id="btnPrintReport" class="btn btn-secondary">📄 Simpan / Cetak Laporan (PDF)</button>
+          <button id="btnPrintReport" class="btn btn-secondary">Simpan / Cetak Laporan (PDF)</button>
         </div>
       </div>
     </section>
@@ -128,7 +128,7 @@
     <!-- Riwayat Analisis Lokal & Before/After -->
     <section id="historyCard" class="card tab-panel hidden" data-panel="history">
       <div class="card-header">
-        <h2>🗂️ Riwayat Analisis Lokal</h2>
+        <h2>Riwayat Analisis Lokal</h2>
         <button id="btnClearHistory" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Hapus Riwayat</button>
       </div>
       <div id="compareBox" class="compare-box hidden">
@@ -147,7 +147,7 @@
     <!-- Checklist Rutinitas Skincare Harian -->
     <section id="routineCard" class="card tab-panel hidden" data-panel="routine">
       <div class="card-header">
-        <h2>✅ Rutinitas Skincare Harian</h2>
+        <h2>Rutinitas Skincare Harian</h2>
         <button id="btnResetRoutine" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Reset Hari Ini</button>
       </div>
       <div class="routine-grid">
@@ -164,7 +164,7 @@
 
     <!-- 4. Panduan Penggunaan -->
     <section class="card tab-panel hidden" data-panel="guide">
-      <h2>📖 Panduan Penggunaan</h2>
+      <h2>Panduan Penggunaan</h2>
       <ol class="guide-list">
         <li>Buka aplikasi <strong>FacialHealth AI</strong>.</li>
         <li>Pastikan status koneksi terlihat (<strong>Mode Lokal Aktif</strong> sudah siap dipakai langsung; opsional hubungkan backend agar berstatus <strong>Online</strong>).</li>

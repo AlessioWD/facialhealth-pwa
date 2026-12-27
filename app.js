@@ -1065,7 +1065,7 @@ const btnTheme = document.getElementById('btnTheme');
 function applyTheme(mode) {
   const isDark = mode === 'dark';
   document.body.classList.toggle('dark', isDark);
-  if (btnTheme) btnTheme.textContent = isDark ? '☀️' : '🌙';
+  if (btnTheme) btnTheme.textContent = isDark ? 'Terang' : 'Gelap';
 }
 
 applyTheme(localStorage.getItem(THEME_KEY) || 'light');
