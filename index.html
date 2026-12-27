@@ -19,25 +19,13 @@
         <span class="brand-sub">Analisis Visual Wajah &amp; Kulit</span>
       </div>
     </div>
-    <span id="connStatus" class="badge badge-local">Mode Lokal Aktif</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="btnInstallPwa" class="btn btn-primary hidden" style="padding:6px 10px;font-size:0.75rem;">Install</button>
+      <span id="connStatus" class="badge badge-local">Mode Lokal Aktif</span>
+    </div>
   </header>
 
   <main class="container">
-    <!-- Banner Install PWA -->
-    <section id="installBanner" class="card install-banner hidden">
-      <div class="install-info">
-        <img src="logo.svg" alt="" width="40" height="40" class="brand-logo" />
-        <div>
-          <strong>Install FacialHealth AI</strong>
-          <p id="installDesc" class="muted">Pasang di layar utama seperti aplikasi agar akses lebih cepat &amp; layar penuh.</p>
-        </div>
-      </div>
-      <div class="install-actions">
-        <button id="btnInstallPwa" class="btn btn-primary">Install Aplikasi</button>
-        <button id="btnDismissInstall" class="btn btn-secondary">Nanti</button>
-      </div>
-    </section>
-
     <!-- Status & Pengaturan Backend Opsional -->
     <section class="card card-compact">
       <details>

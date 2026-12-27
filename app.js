@@ -886,49 +886,36 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// ---------------- PWA Install Prompt ----------------
+// ---------------- PWA Install Button (Tanpa Banner) ----------------
 
-const installBanner = document.getElementById('installBanner');
-const installDesc = document.getElementById('installDesc');
 const btnInstallPwa = document.getElementById('btnInstallPwa');
-const btnDismissInstall = document.getElementById('btnDismissInstall');
-
 let deferredPrompt = null;
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  if (!isStandalone) {
-    installBanner.classList.remove('hidden');
+  if (!isStandalone && btnInstallPwa) {
+    btnInstallPwa.classList.remove('hidden');
   }
 });
 
-btnInstallPwa.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const choice = await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  if (choice.outcome === 'accepted') {
-    installBanner.classList.add('hidden');
-  }
-});
-
-btnDismissInstall.addEventListener('click', () => {
-  installBanner.classList.add('hidden');
-});
+if (btnInstallPwa) {
+  btnInstallPwa.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (choice.outcome === 'accepted') {
+      btnInstallPwa.classList.add('hidden');
+    }
+  });
+}
 
 window.addEventListener('appinstalled', () => {
-  installBanner.classList.add('hidden');
+  if (btnInstallPwa) btnInstallPwa.classList.add('hidden');
   deferredPrompt = null;
 });
-
-if (isIos && !isStandalone) {
-  installDesc.textContent = 'Di Safari iPhone/iPad: tekan tombol Bagikan (Share) lalu pilih "Tambah ke Layar Utama".';
-  btnInstallPwa.classList.add('hidden');
-  installBanner.classList.remove('hidden');
-}
 
 // ---------------- Riwayat Analisis Lokal ----------------
 
