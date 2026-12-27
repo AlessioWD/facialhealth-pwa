@@ -23,6 +23,21 @@
   </header>
 
   <main class="container">
+    <!-- Banner Install PWA -->
+    <section id="installBanner" class="card install-banner hidden">
+      <div class="install-info">
+        <img src="logo.svg" alt="" width="40" height="40" class="brand-logo" />
+        <div>
+          <strong>Install FacialHealth AI</strong>
+          <p id="installDesc" class="muted">Pasang di layar utama seperti aplikasi agar akses lebih cepat &amp; layar penuh.</p>
+        </div>
+      </div>
+      <div class="install-actions">
+        <button id="btnInstallPwa" class="btn btn-primary">Install Aplikasi</button>
+        <button id="btnDismissInstall" class="btn btn-secondary">Nanti</button>
+      </div>
+    </section>
+
     <!-- Status & Pengaturan Backend Opsional -->
     <section class="card card-compact">
       <details>
@@ -108,6 +123,17 @@
     <section id="serverResultCard" class="card hidden">
       <h2>Ringkasan dari Server</h2>
       <div id="serverResultContent"></div>
+    </section>
+
+    <!-- Riwayat Analisis Lokal -->
+    <section id="historyCard" class="card">
+      <div class="card-header">
+        <h2>🗂️ Riwayat Analisis Lokal</h2>
+        <button id="btnClearHistory" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Hapus Riwayat</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="muted">Belum ada riwayat analisis tersimpan.</p>
+      </div>
     </section>
 
     <!-- 4. Panduan Penggunaan -->

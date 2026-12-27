@@ -347,3 +347,45 @@ input[type="url"]:focus { outline: 2px solid var(--primary); border-color: trans
   font-size: 0.78rem;
   padding: 8px 16px 28px;
 }
+
+/* Install PWA Banner */
+.install-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ecfeff 100%);
+  border-color: #bae6fd;
+}
+.install-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-info strong { font-size: 0.95rem; color: var(--text); }
+.install-actions { display: flex; gap: 8px; }
+@media (min-width: 560px) {
+  .install-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* Riwayat Lokal */
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+}
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.history-time { color: var(--muted); font-size: 0.76rem; font-weight: 400; }

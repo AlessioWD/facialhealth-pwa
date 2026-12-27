@@ -806,6 +806,7 @@ btnAnalyze.addEventListener('click', async () => {
     });
 
     renderFaceCards(analyzedFaces);
+    saveToLocalHistory(analyzedFaces);
     setStatusMsg(`Analisis selesai (${faces.length} wajah terdeteksi di perangkat).`, 'ok');
 
     // Jika backend HTTPS tersedia & online, coba kirim juga untuk fitur server opsional
@@ -885,4 +886,108 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
+// ---------------- PWA Install Prompt ----------------
+
+const installBanner = document.getElementById('installBanner');
+const installDesc = document.getElementById('installDesc');
+const btnInstallPwa = document.getElementById('btnInstallPwa');
+const btnDismissInstall = document.getElementById('btnDismissInstall');
+
+let deferredPrompt = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isStandalone) {
+    installBanner.classList.remove('hidden');
+  }
+});
+
+btnInstallPwa.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const choice = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  if (choice.outcome === 'accepted') {
+    installBanner.classList.add('hidden');
+  }
+});
+
+btnDismissInstall.addEventListener('click', () => {
+  installBanner.classList.add('hidden');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.classList.add('hidden');
+  deferredPrompt = null;
+});
+
+if (isIos && !isStandalone) {
+  installDesc.textContent = 'Di Safari iPhone/iPad: tekan tombol Bagikan (Share) lalu pilih "Tambah ke Layar Utama".';
+  btnInstallPwa.classList.add('hidden');
+  installBanner.classList.remove('hidden');
+}
+
+// ---------------- Riwayat Analisis Lokal ----------------
+
+const HISTORY_KEY = 'facialhealth_local_history';
+const historyListEl = document.getElementById('historyList');
+const btnClearHistory = document.getElementById('btnClearHistory');
+
+function loadLocalHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveToLocalHistory(analyzedFaces) {
+  const list = loadLocalHistory();
+  const entry = {
+    time: new Date().toLocaleString('id-ID'),
+    count: analyzedFaces.length,
+    summary: analyzedFaces.map((f) => ({
+      face: f.faceIndex + 1,
+      oiliness: f.summary.oiliness.label,
+      redness: f.summary.redness.label,
+      texture: f.summary.texture.label,
+    })),
+  };
+  list.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+  renderLocalHistory();
+}
+
+function renderLocalHistory() {
+  const list = loadLocalHistory();
+  if (!list.length) {
+    historyListEl.innerHTML = '<p class="muted">Belum ada riwayat analisis tersimpan.</p>';
+    return;
+  }
+  historyListEl.innerHTML = list
+    .map((item) => {
+      const details = item.summary
+        .map((s) => `Wajah ${s.face}: ${s.oiliness} • ${s.redness} • ${s.texture}`)
+        .join('<br/>');
+      return `
+        <div class="history-item">
+          <div class="history-top">
+            <span>${item.count} wajah teranalisis</span>
+            <span class="history-time">${item.time}</span>
+          </div>
+          <div class="muted">${details}</div>
+        </div>`;
+    })
+    .join('');
+}
+
+btnClearHistory.addEventListener('click', () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderLocalHistory();
+});
+
+renderLocalHistory();
 checkHealth(false);
