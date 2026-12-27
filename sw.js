@@ -1,5 +1,5 @@
-const CACHE_NAME = 'facialhealth-pwa-v6';
-const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './logo.svg'];
+const CACHE_NAME = 'facialhealth-pwa-v7';
+const ASSETS = ['/', '/style.css', '/app.js', '/manifest.json', '/logo.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,6 +19,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  // Network-first untuk halaman navigasi agar tidak kena ERR_FAILED / redirect cache
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match('/'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
