@@ -667,10 +667,30 @@ function analyzeSingleFace(sourceCanvas, imgData, landmarks, faceIndex) {
     quality,
     lowQuality,
     summary: {
-      oiliness: { label: oilinessLabel, value: `Kilau ${(meanHighlight * 100).toFixed(1)}%` },
-      redness: { label: rednessLabel, value: `Indeks ${meanRedness.toFixed(1)}` },
-      spots: { label: spotLabel, value: `Area gelap ${(meanDarkSpot * 100).toFixed(1)}%` },
-      texture: { label: textureLabel, value: `Variasi σ ${meanStdDev.toFixed(1)}` },
+      oiliness: {
+        label: oilinessLabel,
+        value: `Kilau ${(meanHighlight * 100).toFixed(1)}%`,
+        pct: Math.min(100, Math.round((meanHighlight / 0.2) * 100)),
+        warn: meanHighlight > 0.12,
+      },
+      redness: {
+        label: rednessLabel,
+        value: `Indeks ${meanRedness.toFixed(1)}`,
+        pct: Math.min(100, Math.round((Math.max(0, meanRedness) / 60) * 100)),
+        warn: meanRedness > 42,
+      },
+      spots: {
+        label: spotLabel,
+        value: `Area gelap ${(meanDarkSpot * 100).toFixed(1)}%`,
+        pct: Math.min(100, Math.round((meanDarkSpot / 0.15) * 100)),
+        warn: meanDarkSpot > 0.08,
+      },
+      texture: {
+        label: textureLabel,
+        value: `Variasi σ ${meanStdDev.toFixed(1)}`,
+        pct: Math.min(100, Math.round((meanStdDev / 40) * 100)),
+        warn: meanStdDev > 26,
+      },
     },
     zones,
   };
@@ -748,21 +768,25 @@ function renderFaceCards(results) {
           <div class="label">Kelembapan / Minyak</div>
           <div class="value">${r.summary.oiliness.label}</div>
           <div class="sub">${r.summary.oiliness.value}</div>
+          <div class="progress-track"><div class="progress-fill ${r.summary.oiliness.warn ? 'warn' : ''}" style="width:${r.summary.oiliness.pct}%"></div></div>
         </div>
         <div class="metric">
           <div class="label">Kemerahan Terlihat</div>
           <div class="value">${r.summary.redness.label}</div>
           <div class="sub">${r.summary.redness.value}</div>
+          <div class="progress-track"><div class="progress-fill ${r.summary.redness.warn ? 'warn' : ''}" style="width:${r.summary.redness.pct}%"></div></div>
         </div>
         <div class="metric">
           <div class="label">Noda / Bintik</div>
           <div class="value">${r.summary.spots.label}</div>
           <div class="sub">${r.summary.spots.value}</div>
+          <div class="progress-track"><div class="progress-fill ${r.summary.spots.warn ? 'warn' : ''}" style="width:${r.summary.spots.pct}%"></div></div>
         </div>
         <div class="metric">
           <div class="label">Tekstur Kulit</div>
           <div class="value">${r.summary.texture.label}</div>
           <div class="sub">${r.summary.texture.value}</div>
+          <div class="progress-track"><div class="progress-fill ${r.summary.texture.warn ? 'warn' : ''}" style="width:${r.summary.texture.pct}%"></div></div>
         </div>
       </div>
 
@@ -1181,3 +1205,29 @@ if (btnResetRoutine) {
 renderRoutine();
 renderLocalHistory();
 checkHealth(false);
+
+// ---------------- Tab Navigation ----------------
+
+const tabButtons = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+
+function activateTab(tabName) {
+  tabButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  tabPanels.forEach((panel) => {
+    const isMatch = panel.dataset.panel === tabName;
+    if (panel.id === 'resultSection') {
+      // Tetap sembunyikan resultSection jika belum ada hasil analisis
+      if (!isMatch) panel.classList.add('hidden');
+      else if (multiFaceContainer.children.length > 0) panel.classList.remove('hidden');
+    } else {
+      panel.classList.toggle('hidden', !isMatch);
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});

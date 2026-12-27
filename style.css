@@ -246,6 +246,55 @@ input[type="url"]:focus { outline: 2px solid var(--primary); border-color: trans
   animation: fadeUp 0.35s ease-out both;
 }
 
+/* Tab Navigation */
+.tab-nav {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 59px;
+  z-index: 15;
+  overflow-x: auto;
+}
+.tab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+.tab-btn.active {
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+/* Visual Progress Bar on Skin Metrics */
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9, #14b8a6);
+  transition: width 0.55s ease-out;
+}
+.progress-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+
 .face-card-header {
   display: flex;
   justify-content: space-between;

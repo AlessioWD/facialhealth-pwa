@@ -26,9 +26,16 @@
     </div>
   </header>
 
+  <nav class="tab-nav no-print" aria-label="Navigasi utama">
+    <button class="tab-btn active" data-tab="scan">📷 Scan</button>
+    <button class="tab-btn" data-tab="history">🗂️ Riwayat</button>
+    <button class="tab-btn" data-tab="routine">✅ Rutinitas</button>
+    <button class="tab-btn" data-tab="guide">📖 Panduan</button>
+  </nav>
+
   <main class="container">
     <!-- Status & Pengaturan Backend Opsional -->
-    <section class="card card-compact">
+    <section class="card card-compact tab-panel" data-panel="scan">
       <details>
         <summary class="settings-summary">
           <span>⚙️ Pengaturan Server Backend (Opsional)</span>
@@ -49,7 +56,7 @@
     </section>
 
     <!-- 1. Pemindaian Wajah -->
-    <section class="card">
+    <section class="card tab-panel" data-panel="scan">
       <div class="card-header">
         <h2>1. Pemindaian Wajah (Face Mesh)</h2>
         <span id="faceCountBadge" class="pill pill-info hidden">0 wajah</span>
@@ -89,7 +96,7 @@
     </section>
 
     <!-- 2. Hasil Analisis -->
-    <section id="resultSection" class="hidden">
+    <section id="resultSection" class="hidden tab-panel" data-panel="scan">
       <div id="multiFaceContainer" class="results-stack"></div>
 
       <div class="card disclaimer-card">
@@ -119,7 +126,7 @@
     </section>
 
     <!-- Riwayat Analisis Lokal & Before/After -->
-    <section id="historyCard" class="card">
+    <section id="historyCard" class="card tab-panel hidden" data-panel="history">
       <div class="card-header">
         <h2>🗂️ Riwayat Analisis Lokal</h2>
         <button id="btnClearHistory" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Hapus Riwayat</button>
@@ -138,7 +145,7 @@
     </section>
 
     <!-- Checklist Rutinitas Skincare Harian -->
-    <section id="routineCard" class="card">
+    <section id="routineCard" class="card tab-panel hidden" data-panel="routine">
       <div class="card-header">
         <h2>✅ Rutinitas Skincare Harian</h2>
         <button id="btnResetRoutine" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Reset Hari Ini</button>
@@ -156,7 +163,7 @@
     </section>
 
     <!-- 4. Panduan Penggunaan -->
-    <section class="card">
+    <section class="card tab-panel hidden" data-panel="guide">
       <h2>📖 Panduan Penggunaan</h2>
       <ol class="guide-list">
         <li>Buka aplikasi <strong>FacialHealth AI</strong>.</li>
