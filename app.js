@@ -22,6 +22,7 @@ const canvas = document.getElementById('canvas');
 const btnStartCam = document.getElementById('btnStartCam');
 const btnSwitchCam = document.getElementById('btnSwitchCam');
 const btnSnap = document.getElementById('btnSnap');
+const btnRetake = document.getElementById('btnRetake');
 const fileInput = document.getElementById('fileInput');
 const btnAnalyze = document.getElementById('btnAnalyze');
 const analyzeSpinner = document.getElementById('analyzeSpinner');
@@ -52,7 +53,18 @@ let imageLandmarker = null;
 let drawingUtils = null;
 let meshLoopId = null;
 let smoothedFaces = [];
+let lastCapturedLandmarks = [];
+let lastCapturedDims = { w: 0, h: 0 };
 const SMOOTH_ALPHA = 0.45; // Semakin kecil = lebih halus (kurangi jitter)
+
+function resetMeshState() {
+  smoothedFaces = [];
+  lastCapturedLandmarks = [];
+  lastCapturedDims = { w: 0, h: 0 };
+  const ctx = overlay.getContext('2d');
+  ctx.clearRect(0, 0, overlay.width, overlay.height);
+  faceCountBadge.classList.add('hidden');
+}
 
 function smoothLandmarks(newFaces) {
   if (!newFaces || newFaces.length === 0) {
@@ -359,6 +371,8 @@ function stopCamera() {
     stream.getTracks().forEach((t) => t.stop());
     stream = null;
   }
+  video.srcObject = null;
+  smoothedFaces = [];
 }
 
 function startMeshLoop() {
@@ -387,6 +401,10 @@ function startMeshLoop() {
 
 async function openCamera() {
   stopCamera();
+  resetMeshState();
+  selectedBlob = null;
+  btnAnalyze.disabled = true;
+  if (btnRetake) btnRetake.classList.add('hidden');
   setStatusMsg('');
   warningsDiv.innerHTML = '';
   try {
@@ -415,31 +433,56 @@ async function openCamera() {
 
 btnStartCam.addEventListener('click', openCamera);
 
+if (btnRetake) {
+  btnRetake.addEventListener('click', openCamera);
+}
+
 btnSwitchCam.addEventListener('click', () => {
   currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
   openCamera();
 });
 
 btnSnap.addEventListener('click', () => {
-  if (!video.videoWidth) return;
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+  if (!video.videoWidth || !video.videoHeight) return;
+
+  // Capture frame terbaru dalam orientasi asli (tanpa mirror)
+  const capW = video.videoWidth;
+  const capH = video.videoHeight;
+  canvas.width = capW;
+  canvas.height = capH;
   const ctx = canvas.getContext('2d');
-  // Tidak mirror — gambar sesuai orientasi asli
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(video, 0, 0, capW, capH);
+
+  // Bekukan landmark Face Mesh dari frame yang sama (deep copy)
+  const frozenFaces = smoothedFaces.map((face) => face.map((pt) => ({ ...pt })));
 
   canvas.toBlob((blob) => {
+    if (!blob) return;
     selectedBlob = blob;
-    preview.src = URL.createObjectURL(blob);
+    lastCapturedLandmarks = frozenFaces;
+    lastCapturedDims = { w: capW, h: capH };
+
     stopCamera();
     video.classList.add('hidden');
     btnSnap.classList.add('hidden');
     btnSwitchCam.classList.add('hidden');
+    if (btnRetake) btnRetake.classList.remove('hidden');
+
+    const url = URL.createObjectURL(blob);
+    preview.onload = () => {
+      syncOverlaySize(preview);
+      if (lastCapturedLandmarks.length > 0) {
+        drawAllFaces(lastCapturedLandmarks, lastCapturedDims.w, lastCapturedDims.h, preview);
+        meshStatus.textContent = `${lastCapturedLandmarks.length} wajah terkunci pada foto`;
+      } else {
+        overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height);
+        meshStatus.textContent = 'Foto diambil — tekan Analisis Wajah';
+      }
+    };
+    preview.src = url;
     preview.classList.remove('hidden');
-    overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height);
-    meshStatus.textContent = 'Foto siap dianalisis';
     btnAnalyze.disabled = false;
-    setStatusMsg('Foto berhasil diambil (orientasi asli). Tekan "Analisis Wajah".', 'ok');
+    setStatusMsg('Foto berhasil diambil. Face Mesh tetap ditampilkan pada foto.', 'ok');
   }, 'image/jpeg', 0.92);
 });
 
@@ -447,23 +490,34 @@ fileInput.addEventListener('change', (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   stopCamera();
+  resetMeshState();
   selectedBlob = file;
-  preview.src = URL.createObjectURL(file);
+  const url = URL.createObjectURL(file);
+  preview.onload = () => {
+    syncOverlaySize(preview);
+  };
+  preview.src = url;
   emptyState.classList.add('hidden');
   video.classList.add('hidden');
   btnSnap.classList.add('hidden');
   btnSwitchCam.classList.add('hidden');
+  if (btnRetake) btnRetake.classList.remove('hidden');
   preview.classList.remove('hidden');
   meshStatus.classList.remove('hidden');
   meshStatus.textContent = 'Foto diunggah — siap dianalisis';
-  overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height);
   btnAnalyze.disabled = false;
   setStatusMsg('Foto berhasil dipilih. Tekan "Analisis Wajah".', 'ok');
 });
 
 window.addEventListener('resize', () => {
-  if (!video.classList.contains('hidden')) syncOverlaySize(video);
-  else if (!preview.classList.contains('hidden')) syncOverlaySize(preview);
+  if (!video.classList.contains('hidden')) {
+    syncOverlaySize(video);
+  } else if (!preview.classList.contains('hidden')) {
+    syncOverlaySize(preview);
+    if (lastCapturedLandmarks.length > 0 && lastCapturedDims.w > 0) {
+      drawAllFaces(lastCapturedLandmarks, lastCapturedDims.w, lastCapturedDims.h, preview);
+    }
+  }
 });
 
 // ---------------- Analisis Piksel Kulit & Area Wajah ----------------
@@ -780,7 +834,9 @@ btnAnalyze.addEventListener('click', async () => {
     const res = imageLandmarker.detect(canvas);
     const faces = res.faceLandmarks || [];
 
-    drawAllFaces(faces, canvas.width, canvas.height, preview);
+    lastCapturedLandmarks = faces.map((f) => f.map((pt) => ({ ...pt })));
+    lastCapturedDims = { w: canvas.width, h: canvas.height };
+    drawAllFaces(lastCapturedLandmarks, canvas.width, canvas.height, preview);
 
     if (faces.length === 0) {
       meshStatus.textContent = 'Wajah tidak terdeteksi';
