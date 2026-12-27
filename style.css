@@ -238,6 +238,13 @@ input[type="url"]:focus { outline: 2px solid var(--primary); border-color: trans
 
 /* Results */
 .results-stack { display: flex; flex-direction: column; gap: 16px; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#resultSection:not(.hidden) .card {
+  animation: fadeUp 0.35s ease-out both;
+}
 
 .face-card-header {
   display: flex;
