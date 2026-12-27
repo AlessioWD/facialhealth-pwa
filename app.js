@@ -8,6 +8,9 @@ const settingsMsg = document.getElementById('settingsMsg');
 
 const video = document.getElementById('video');
 const preview = document.getElementById('preview');
+const overlay = document.getElementById('overlay');
+const scanLine = document.getElementById('scanLine');
+const meshStatus = document.getElementById('meshStatus');
 const canvas = document.getElementById('canvas');
 const btnStartCam = document.getElementById('btnStartCam');
 const btnSnap = document.getElementById('btnSnap');
@@ -28,6 +31,100 @@ let selectedBlob = null;
 let stream = null;
 let lastVisualFindings = null;
 let lastQuestions = [];
+let faceLandmarker = null;
+let drawingUtils = null;
+let visionModule = null;
+let meshLoopId = null;
+
+async function initFaceMesh() {
+  if (faceLandmarker) return true;
+  meshStatus.classList.remove('hidden');
+  meshStatus.textContent = 'Memuat model Face Mesh...';
+  try {
+    visionModule = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    const { FaceLandmarker, FilesetResolver, DrawingUtils } = visionModule;
+    const vision = await FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+    );
+    faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+      baseOptions: {
+        modelAssetPath:
+          'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+        delegate: 'GPU',
+      },
+      outputFaceBlendshapes: false,
+      runningMode: 'VIDEO',
+      numFaces: 1,
+    });
+    drawingUtils = new DrawingUtils(overlay.getContext('2d'));
+    meshStatus.textContent = 'Face Mesh siap';
+    return true;
+  } catch (err) {
+    meshStatus.textContent = `Face Mesh gagal dimuat: ${err.message}`;
+    return false;
+  }
+}
+
+function drawLandmarks(landmarks, w, h) {
+  overlay.width = w;
+  overlay.height = h;
+  const ctx = overlay.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  if (!landmarks || !landmarks.length || !drawingUtils || !visionModule) return;
+  const { FaceLandmarker } = visionModule;
+  for (const face of landmarks) {
+    drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_TESSELATION, {
+      color: 'rgba(14, 165, 233, 0.35)',
+      lineWidth: 0.7,
+    });
+    drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_FACE_OVAL, {
+      color: '#38bdf8',
+      lineWidth: 1.8,
+    });
+    drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE, {
+      color: '#4ade80',
+      lineWidth: 1.4,
+    });
+    drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, {
+      color: '#4ade80',
+      lineWidth: 1.4,
+    });
+    drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_LIPS, {
+      color: '#f472b6',
+      lineWidth: 1.4,
+    });
+  }
+}
+
+function stopMeshLoop() {
+  if (meshLoopId) {
+    cancelAnimationFrame(meshLoopId);
+    meshLoopId = null;
+  }
+  scanLine.classList.add('hidden');
+}
+
+function startMeshLoop() {
+  stopMeshLoop();
+  scanLine.classList.remove('hidden');
+  let lastVideoTime = -1;
+
+  const tick = () => {
+    if (!stream || video.paused || video.ended) return;
+    if (faceLandmarker && video.currentTime !== lastVideoTime && video.videoWidth > 0) {
+      lastVideoTime = video.currentTime;
+      const res = faceLandmarker.detectForVideo(video, performance.now());
+      drawLandmarks(res.faceLandmarks, video.videoWidth, video.videoHeight);
+      if (res.faceLandmarks && res.faceLandmarks.length > 0) {
+        meshStatus.textContent = 'Wajah terdeteksi (Face Mesh aktif)';
+      } else {
+        meshStatus.textContent = 'Arahkan wajah ke kamera...';
+      }
+    }
+    meshLoopId = requestAnimationFrame(tick);
+  };
+  tick();
+}
 
 function normalizeUrl(url) {
   return (url || DEFAULT_URL).trim().replace(/\/+$/, '');
@@ -76,6 +173,8 @@ btnStartCam.addEventListener('click', async () => {
     video.classList.remove('hidden');
     preview.classList.add('hidden');
     btnSnap.classList.remove('hidden');
+    await initFaceMesh();
+    startMeshLoop();
   } catch (err) {
     analyzeMsg.textContent = `Kamera tidak tersedia: ${err.message}`;
   }
@@ -83,6 +182,7 @@ btnStartCam.addEventListener('click', async () => {
 
 btnSnap.addEventListener('click', () => {
   if (!video.videoWidth) return;
+  stopMeshLoop();
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
   canvas.getContext('2d').drawImage(video, 0, 0);

@@ -32,10 +32,13 @@
 
     <!-- Ambil Foto / Upload -->
     <section class="card">
-      <h2>1. Pemindaian Wajah</h2>
+      <h2>1. Pemindaian Wajah (Face Mesh)</h2>
       <div class="camera-box">
         <video id="video" autoplay playsinline muted class="hidden"></video>
         <img id="preview" alt="Preview wajah" class="hidden" />
+        <canvas id="overlay"></canvas>
+        <div id="scanLine" class="scan-line hidden"></div>
+        <span id="meshStatus" class="mesh-status hidden">Memuat Face Mesh...</span>
         <canvas id="canvas" class="hidden"></canvas>
       </div>
       <div class="actions">
