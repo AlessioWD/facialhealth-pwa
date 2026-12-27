@@ -381,8 +381,8 @@ function startMeshLoop() {
   let lastVideoTime = -1;
 
   const tick = () => {
-    if (!stream || video.paused || video.ended) return;
-    if (videoLandmarker && video.currentTime !== lastVideoTime && video.videoWidth > 0) {
+    if (!stream) return;
+    if (!video.paused && !video.ended && videoLandmarker && video.currentTime !== lastVideoTime && video.videoWidth > 0) {
       lastVideoTime = video.currentTime;
       const res = videoLandmarker.detectForVideo(video, performance.now());
       const stableFaces = smoothLandmarks(res.faceLandmarks);
@@ -417,6 +417,7 @@ async function openCamera() {
       audio: false,
     });
     video.srcObject = stream;
+    try { await video.play(); } catch (_) {}
     emptyState.classList.add('hidden');
     preview.classList.add('hidden');
     video.classList.remove('hidden');
