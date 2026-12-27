@@ -1,4 +1,4 @@
-const CACHE_NAME = 'facialhealth-pwa-v2';
+const CACHE_NAME = 'facialhealth-pwa-v3';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './logo.svg'];
 
 self.addEventListener('install', (event) => {

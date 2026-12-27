@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0ea5e9" />
-  <title>FacialHealth AI — PWA</title>
+  <meta name="theme-color" content="#0284c7" />
+  <title>FacialHealth AI — Analisis Visual Wajah</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="apple-touch-icon" href="logo.svg" />
   <link rel="manifest" href="manifest.json" />
@@ -12,66 +12,135 @@
 </head>
 <body>
   <header class="topbar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <img src="logo.svg" alt="FacialHealth AI Logo" width="32" height="32" style="border-radius:8px;" />
-      <h1>FacialHealth AI</h1>
+    <div class="brand">
+      <img src="logo.svg" alt="FacialHealth AI Logo" width="34" height="34" class="brand-logo" />
+      <div>
+        <h1>FacialHealth AI</h1>
+        <span class="brand-sub">Analisis Visual Wajah &amp; Kulit</span>
+      </div>
     </div>
-    <span id="connStatus" class="badge badge-offline">Belum dicek</span>
+    <span id="connStatus" class="badge badge-local">Mode Lokal Aktif</span>
   </header>
 
   <main class="container">
-    <!-- Pengaturan Server -->
-    <section class="card">
-      <h2>Pengaturan Server API</h2>
-      <div class="row">
-        <input id="apiUrl" type="url" placeholder="http://192.168.1.4:8080" />
-        <button id="btnCheck" class="btn btn-secondary">Simpan & Tes</button>
-      </div>
-      <p id="settingsMsg" class="muted"></p>
+    <!-- Status & Pengaturan Backend Opsional -->
+    <section class="card card-compact">
+      <details>
+        <summary class="settings-summary">
+          <span>⚙️ Pengaturan Server Backend (Opsional)</span>
+          <span id="backendPill" class="pill pill-offline">Offline</span>
+        </summary>
+        <div class="settings-body">
+          <p class="muted">
+            Analisis dasar &amp; Face Mesh sudah berjalan <strong>langsung di perangkat Anda</strong> tanpa server.
+            Isi URL backend HTTPS (Hugging Face Spaces / Cloudflare Tunnel) hanya jika ingin memakai fitur riwayat &amp; anamnesis server.
+          </p>
+          <div class="row">
+            <input id="apiUrl" type="url" placeholder="https://username-facialhealth-api.hf.space" />
+            <button id="btnCheck" class="btn btn-secondary">Simpan &amp; Tes</button>
+          </div>
+          <p id="settingsMsg" class="muted"></p>
+        </div>
+      </details>
     </section>
 
-    <!-- Ambil Foto / Upload -->
+    <!-- 1. Pemindaian Wajah -->
     <section class="card">
-      <h2>1. Pemindaian Wajah (Face Mesh)</h2>
-      <div class="camera-box">
+      <div class="card-header">
+        <h2>1. Pemindaian Wajah (Face Mesh)</h2>
+        <span id="faceCountBadge" class="pill pill-info hidden">0 wajah</span>
+      </div>
+
+      <div class="camera-box" id="cameraBox">
+        <div id="emptyState" class="empty-state">
+          <img src="logo.svg" alt="" width="48" height="48" style="opacity:0.7" />
+          <p>Pilih <strong>Buka Kamera</strong> atau <strong>Pilih File</strong> untuk memulai pemindaian wajah.</p>
+        </div>
         <video id="video" autoplay playsinline muted class="hidden"></video>
-        <img id="preview" alt="Preview wajah" class="hidden" />
+        <img id="preview" alt="Foto wajah" class="hidden" />
         <canvas id="overlay"></canvas>
         <div id="scanLine" class="scan-line hidden"></div>
         <span id="meshStatus" class="mesh-status hidden">Memuat Face Mesh...</span>
         <canvas id="canvas" class="hidden"></canvas>
       </div>
+
       <div class="actions">
-        <button id="btnStartCam" class="btn btn-secondary">Buka Kamera</button>
+        <button id="btnStartCam" class="btn btn-secondary">📷 Buka Kamera</button>
+        <button id="btnSwitchCam" class="btn btn-outline hidden">🔄 Ganti Kamera</button>
         <button id="btnSnap" class="btn btn-primary hidden">Ambil Foto</button>
-        <label class="btn btn-secondary">
-          Pilih File
-          <input id="fileInput" type="file" accept="image/*" capture="user" hidden />
+        <label class="btn btn-secondary file-btn">
+          🖼️ Pilih File
+          <input id="fileInput" type="file" accept="image/*" hidden />
         </label>
       </div>
-      <button id="btnAnalyze" class="btn btn-primary full" disabled>Analisis Wajah</button>
-      <p id="analyzeMsg" class="muted"></p>
+
+      <button id="btnAnalyze" class="btn btn-primary full" disabled>
+        <span id="analyzeSpinner" class="spinner hidden"></span>
+        <span id="analyzeBtnText">Analisis Wajah</span>
+      </button>
+
+      <div id="analyzeMsg" class="status-msg hidden"></div>
       <div id="warnings"></div>
     </section>
 
-    <!-- Hasil Visual & Anamnesis -->
-    <section id="findingsCard" class="card hidden">
-      <h2>2. Temuan Visual</h2>
-      <div id="findingsGrid" class="grid"></div>
+    <!-- 2. Hasil Analisis -->
+    <section id="resultSection" class="hidden">
+      <div id="multiFaceContainer" class="results-stack"></div>
+
+      <div class="card disclaimer-card">
+        <h3>⚠️ Catatan Penting (Bukan Diagnosis Medis)</h3>
+        <p>
+          Hasil di atas merupakan <strong>indikator visual permukaan kulit</strong> yang dihitung dari nilai warna,
+          kecerahan, dan tekstur piksel gambar pada area landmark MediaPipe Face Mesh. Hasil ini
+          <strong>bukan diagnosis medis</strong> dan tidak dapat mendeteksi penyakit dalam tubuh, anemia, atau kekurangan vitamin.
+          Konsultasikan dengan dokter atau dermatolog bila keluhan menetap, memburuk, atau mengganggu aktivitas.
+        </p>
+      </div>
     </section>
 
+    <!-- 3. Hasil Backend (Jika Online & Tersedia) -->
     <section id="questionsCard" class="card hidden">
-      <h2>3. Pertanyaan Anamnesis</h2>
+      <h2>Pertanyaan Anamnesis (Server)</h2>
       <div id="questionsList"></div>
-      <button id="btnDiagnose" class="btn btn-primary full">Lihat Hasil Diagnosa</button>
+      <button id="btnDiagnose" class="btn btn-primary full">Lihat Ringkasan Server</button>
     </section>
 
-    <!-- Hasil Diagnosa -->
-    <section id="resultCard" class="card hidden">
-      <h2>4. Ringkasan Skrining</h2>
-      <div id="resultContent"></div>
+    <section id="serverResultCard" class="card hidden">
+      <h2>Ringkasan dari Server</h2>
+      <div id="serverResultContent"></div>
+    </section>
+
+    <!-- 4. Panduan Penggunaan -->
+    <section class="card">
+      <h2>📖 Panduan Penggunaan</h2>
+      <ol class="guide-list">
+        <li>Buka aplikasi <strong>FacialHealth AI</strong>.</li>
+        <li>Pastikan status koneksi terlihat (<strong>Mode Lokal Aktif</strong> sudah siap dipakai langsung; opsional hubungkan backend agar berstatus <strong>Online</strong>).</li>
+        <li>Pilih tombol <strong>Buka Kamera</strong> untuk mengambil gambar secara langsung.</li>
+        <li>Izinkan akses kamera jika muncul permintaan izin di browser.</li>
+        <li>Atur posisi wajah hingga terdeteksi dengan baik oleh <strong>Face Mesh</strong> (bisa memakai tombol <strong>Ganti Kamera</strong> untuk kamera depan/belakang).</li>
+        <li>Alternatifnya, pilih <strong>Pilih File</strong> untuk mengunggah foto dari galeri.</li>
+        <li>Pastikan wajah terlihat jelas dan pencahayaan cukup.</li>
+        <li>Tekan tombol <strong>Analisis Wajah</strong>.</li>
+        <li>Tunggu proses analisis selesai.</li>
+        <li>Baca hasil analisis kondisi kulit, area wajah, dan rekomendasi perawatan yang diberikan.</li>
+      </ol>
+      <div class="tips-box">
+        <strong>Tips Hasil Deteksi Optimal:</strong>
+        <ul>
+          <li>Gunakan pencahayaan yang cukup dan merata (hindari cahaya terlalu gelap atau silau dari belakang).</li>
+          <li>Posisikan wajah menghadap kamera (masih toleran sedikit miring).</li>
+          <li>Hindari menutupi sebagian besar wajah dengan tangan, masker, atau kacamata hitam.</li>
+          <li>Gunakan foto dengan resolusi yang memadai.</li>
+          <li>Hindari foto yang terlalu buram atau goyang.</li>
+        </ul>
+      </div>
     </section>
   </main>
+
+  <footer class="footer">
+    <p>FacialHealth AI &bull; Analisis Visual Wajah Berbasis MediaPipe Face Mesh</p>
+  </footer>
 
   <script src="app.js"></script>
 </body>
