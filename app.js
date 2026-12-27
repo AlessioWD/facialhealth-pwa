@@ -51,6 +51,33 @@ let videoLandmarker = null;
 let imageLandmarker = null;
 let drawingUtils = null;
 let meshLoopId = null;
+let smoothedFaces = [];
+const SMOOTH_ALPHA = 0.45; // Semakin kecil = lebih halus (kurangi jitter)
+
+function smoothLandmarks(newFaces) {
+  if (!newFaces || newFaces.length === 0) {
+    smoothedFaces = [];
+    return [];
+  }
+  if (smoothedFaces.length !== newFaces.length) {
+    smoothedFaces = newFaces.map((face) => face.map((pt) => ({ ...pt })));
+    return smoothedFaces;
+  }
+  for (let i = 0; i < newFaces.length; i++) {
+    const prev = smoothedFaces[i];
+    const curr = newFaces[i];
+    if (!prev || prev.length !== curr.length) {
+      smoothedFaces[i] = curr.map((pt) => ({ ...pt }));
+      continue;
+    }
+    for (let j = 0; j < curr.length; j++) {
+      prev[j].x = prev[j].x * (1 - SMOOTH_ALPHA) + curr[j].x * SMOOTH_ALPHA;
+      prev[j].y = prev[j].y * (1 - SMOOTH_ALPHA) + curr[j].y * SMOOTH_ALPHA;
+      prev[j].z = prev[j].z * (1 - SMOOTH_ALPHA) + curr[j].z * SMOOTH_ALPHA;
+    }
+  }
+  return smoothedFaces;
+}
 
 // Landmark index sets untuk 6 area wajah (MediaPipe 468/478 landmarks)
 const ZONE_LANDMARKS = {
@@ -177,9 +204,9 @@ async function initVideoLandmarker() {
       },
       runningMode: 'VIDEO',
       numFaces: MAX_FACES,
-      minFaceDetectionConfidence: 0.45,
-      minFacePresenceConfidence: 0.45,
-      minTrackingConfidence: 0.45,
+      minFaceDetectionConfidence: 0.55,
+      minFacePresenceConfidence: 0.55,
+      minTrackingConfidence: 0.55,
     });
     drawingUtils = new DrawingUtils(overlay.getContext('2d'));
     return true;
@@ -204,8 +231,8 @@ async function initImageLandmarker() {
       },
       runningMode: 'IMAGE',
       numFaces: MAX_FACES,
-      minFaceDetectionConfidence: 0.4,
-      minFacePresenceConfidence: 0.4,
+      minFaceDetectionConfidence: 0.5,
+      minFacePresenceConfidence: 0.5,
     });
     if (!drawingUtils) {
       drawingUtils = new DrawingUtils(overlay.getContext('2d'));
@@ -264,15 +291,39 @@ function drawAllFaces(faceLandmarksList, w, h, targetEl) {
     });
     drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE, {
       color: '#22c55e',
-      lineWidth: 1.4,
+      lineWidth: 1.5,
     });
     drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, {
       color: '#22c55e',
-      lineWidth: 1.4,
+      lineWidth: 1.5,
     });
+    if (FaceLandmarker.FACE_LANDMARKS_RIGHT_IRIS) {
+      drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_RIGHT_IRIS, {
+        color: '#38bdf8',
+        lineWidth: 1.3,
+      });
+    }
+    if (FaceLandmarker.FACE_LANDMARKS_LEFT_IRIS) {
+      drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_LEFT_IRIS, {
+        color: '#38bdf8',
+        lineWidth: 1.3,
+      });
+    }
+    if (FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW) {
+      drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW, {
+        color: '#0ea5e9',
+        lineWidth: 1.3,
+      });
+    }
+    if (FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW) {
+      drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW, {
+        color: '#0ea5e9',
+        lineWidth: 1.3,
+      });
+    }
     drawingUtils.drawConnectors(face, FaceLandmarker.FACE_LANDMARKS_LIPS, {
       color: '#ec4899',
-      lineWidth: 1.4,
+      lineWidth: 1.5,
     });
 
     // Bounding label per orang
@@ -320,8 +371,9 @@ function startMeshLoop() {
     if (videoLandmarker && video.currentTime !== lastVideoTime && video.videoWidth > 0) {
       lastVideoTime = video.currentTime;
       const res = videoLandmarker.detectForVideo(video, performance.now());
-      drawAllFaces(res.faceLandmarks, video.videoWidth, video.videoHeight, video);
-      const count = res.faceLandmarks?.length || 0;
+      const stableFaces = smoothLandmarks(res.faceLandmarks);
+      drawAllFaces(stableFaces, video.videoWidth, video.videoHeight, video);
+      const count = stableFaces.length;
       meshStatus.textContent = count > 0
         ? `${count} wajah terdeteksi (non-mirror)`
         : 'Arahkan wajah ke kamera...';
