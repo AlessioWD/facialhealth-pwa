@@ -389,3 +389,85 @@ input[type="url"]:focus { outline: 2px solid var(--primary); border-color: trans
   margin-bottom: 4px;
 }
 .history-time { color: var(--muted); font-size: 0.76rem; font-weight: 400; }
+
+/* Dark Mode Theme */
+body.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-alt: #0f172a;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --info-bg: rgba(14, 165, 233, 0.18);
+  --info-text: #7dd3fc;
+  --ok-bg: rgba(34, 197, 94, 0.18);
+  --ok-text: #86efac;
+  --warn-bg: rgba(245, 158, 11, 0.18);
+  --warn-text: #fde68a;
+  --err-bg: rgba(239, 68, 68, 0.18);
+  --err-text: #fca5a5;
+}
+body.dark .info-block { background: rgba(14, 165, 233, 0.12); border-color: rgba(56, 189, 248, 0.35); }
+body.dark .disclaimer-card { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); }
+body.dark .disclaimer-card p { color: #fde68a; }
+
+/* Before / After Compare */
+.compare-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.select-input {
+  flex: 1;
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.compare-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+/* Skincare Routine Checklist */
+.routine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.routine-list { display: flex; flex-direction: column; gap: 6px; }
+.routine-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.routine-item input { accent-color: var(--primary); width: 16px; height: 16px; }
+.routine-item.done span { text-decoration: line-through; color: var(--muted); }
+
+/* Print / PDF Report */
+@media print {
+  .topbar, .card-compact, .actions, .no-print, #historyCard, #routineCard, .footer {
+    display: none !important;
+  }
+  body { background: #fff !important; color: #000 !important; }
+  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+}

@@ -20,6 +20,7 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
+      <button id="btnTheme" class="btn btn-secondary" style="padding:6px 9px;font-size:0.85rem;" title="Ganti Tema">🌙</button>
       <button id="btnInstallPwa" class="btn btn-primary hidden" style="padding:6px 10px;font-size:0.75rem;">Install</button>
       <span id="connStatus" class="badge badge-local">Mode Lokal Aktif</span>
     </div>
@@ -98,6 +99,9 @@
           <strong>bukan diagnosis medis</strong> dan tidak dapat mendeteksi penyakit dalam tubuh, anemia, atau kekurangan vitamin.
           Konsultasikan dengan dokter atau dermatolog bila keluhan menetap, memburuk, atau mengganggu aktivitas.
         </p>
+        <div class="actions no-print" style="margin-top:12px;">
+          <button id="btnPrintReport" class="btn btn-secondary">📄 Simpan / Cetak Laporan (PDF)</button>
+        </div>
       </div>
     </section>
 
@@ -113,14 +117,40 @@
       <div id="serverResultContent"></div>
     </section>
 
-    <!-- Riwayat Analisis Lokal -->
+    <!-- Riwayat Analisis Lokal & Before/After -->
     <section id="historyCard" class="card">
       <div class="card-header">
         <h2>🗂️ Riwayat Analisis Lokal</h2>
         <button id="btnClearHistory" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Hapus Riwayat</button>
       </div>
+      <div id="compareBox" class="compare-box hidden">
+        <h3>Perbandingan Before / After</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="selBefore" class="select-input"></select>
+          <select id="selAfter" class="select-input"></select>
+        </div>
+        <div id="compareResult" class="compare-grid"></div>
+      </div>
       <div id="historyList" class="history-list">
         <p class="muted">Belum ada riwayat analisis tersimpan.</p>
+      </div>
+    </section>
+
+    <!-- Checklist Rutinitas Skincare Harian -->
+    <section id="routineCard" class="card">
+      <div class="card-header">
+        <h2>✅ Rutinitas Skincare Harian</h2>
+        <button id="btnResetRoutine" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Reset Hari Ini</button>
+      </div>
+      <div class="routine-grid">
+        <div>
+          <h3>Pagi</h3>
+          <div id="routineMorning" class="routine-list"></div>
+        </div>
+        <div>
+          <h3>Malam</h3>
+          <div id="routineNight" class="routine-list"></div>
+        </div>
       </div>
     </section>
 

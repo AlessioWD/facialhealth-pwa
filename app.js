@@ -976,5 +976,151 @@ btnClearHistory.addEventListener('click', () => {
   renderLocalHistory();
 });
 
+// ---------------- Dark / Light Mode ----------------
+
+const THEME_KEY = 'facialhealth_theme';
+const btnTheme = document.getElementById('btnTheme');
+
+function applyTheme(mode) {
+  const isDark = mode === 'dark';
+  document.body.classList.toggle('dark', isDark);
+  if (btnTheme) btnTheme.textContent = isDark ? '☀️' : '🌙';
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+if (btnTheme) {
+  btnTheme.addEventListener('click', () => {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+}
+
+// ---------------- Print / Save PDF Report ----------------
+
+const btnPrintReport = document.getElementById('btnPrintReport');
+if (btnPrintReport) {
+  btnPrintReport.addEventListener('click', () => window.print());
+}
+
+// ---------------- Before / After Comparison ----------------
+
+const compareBox = document.getElementById('compareBox');
+const selBefore = document.getElementById('selBefore');
+const selAfter = document.getElementById('selAfter');
+const compareResult = document.getElementById('compareResult');
+
+function updateCompareUI() {
+  const list = loadLocalHistory();
+  if (!compareBox || list.length < 2) {
+    if (compareBox) compareBox.classList.add('hidden');
+    return;
+  }
+  compareBox.classList.remove('hidden');
+  const opts = list.map((item, i) => `<option value="${i}">#${i + 1} — ${item.time}</option>`).join('');
+  selBefore.innerHTML = opts;
+  selAfter.innerHTML = opts;
+  selBefore.value = '1';
+  selAfter.value = '0';
+  renderCompareResult();
+}
+
+function renderCompareResult() {
+  const list = loadLocalHistory();
+  const b = list[Number(selBefore.value)];
+  const a = list[Number(selAfter.value)];
+  if (!b || !a) return;
+  const bf = b.summary?.[0];
+  const af = a.summary?.[0];
+  compareResult.innerHTML = `
+    <div class="compare-col">
+      <strong>Before</strong><br/>
+      <span class="history-time">${b.time}</span><br/>
+      ${bf ? `${bf.oiliness}<br/>${bf.redness}<br/>${bf.texture}` : '-'}
+    </div>
+    <div class="compare-col">
+      <strong>After</strong><br/>
+      <span class="history-time">${a.time}</span><br/>
+      ${af ? `${af.oiliness}<br/>${af.redness}<br/>${af.texture}` : '-'}
+    </div>
+  `;
+}
+
+if (selBefore && selAfter) {
+  selBefore.addEventListener('change', renderCompareResult);
+  selAfter.addEventListener('change', renderCompareResult);
+}
+
+// Wrap renderLocalHistory to also refresh compare UI
+const _origRenderLocalHistory = renderLocalHistory;
+renderLocalHistory = function () {
+  _origRenderLocalHistory();
+  updateCompareUI();
+};
+
+// ---------------- Skincare Routine Checklist ----------------
+
+const ROUTINE_KEY = 'facialhealth_routine_v1';
+const MORNING_STEPS = ['Cuci muka lembut', 'Toner / hidrasi', 'Pelembap ringan', 'Sunscreen SPF ≥30'];
+const NIGHT_STEPS = ['Bersihkan wajah (double cleanse)', 'Sabun muka lembut', 'Serum / perawatan', 'Pelembap malam'];
+
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadRoutineState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ROUTINE_KEY) || '{}');
+    if (raw.date !== getTodayKey()) return { date: getTodayKey(), checks: {} };
+    return raw;
+  } catch (_) {
+    return { date: getTodayKey(), checks: {} };
+  }
+}
+
+function saveRoutineState(state) {
+  localStorage.setItem(ROUTINE_KEY, JSON.stringify(state));
+}
+
+function renderRoutineList(containerId, prefix, steps, state) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = steps
+    .map((label, idx) => {
+      const id = `${prefix}_${idx}`;
+      const checked = !!state.checks[id];
+      return `
+        <label class="routine-item ${checked ? 'done' : ''}">
+          <input type="checkbox" data-rid="${id}" ${checked ? 'checked' : ''} />
+          <span>${label}</span>
+        </label>`;
+    })
+    .join('');
+
+  el.querySelectorAll('input[data-rid]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const st = loadRoutineState();
+      st.checks[cb.dataset.rid] = cb.checked;
+      saveRoutineState(st);
+      cb.closest('.routine-item').classList.toggle('done', cb.checked);
+    });
+  });
+}
+
+function renderRoutine() {
+  const state = loadRoutineState();
+  renderRoutineList('routineMorning', 'am', MORNING_STEPS, state);
+  renderRoutineList('routineNight', 'pm', NIGHT_STEPS, state);
+}
+
+const btnResetRoutine = document.getElementById('btnResetRoutine');
+if (btnResetRoutine) {
+  btnResetRoutine.addEventListener('click', () => {
+    saveRoutineState({ date: getTodayKey(), checks: {} });
+    renderRoutine();
+  });
+}
+
+renderRoutine();
 renderLocalHistory();
 checkHealth(false);
