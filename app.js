@@ -46,6 +46,9 @@ async function checkHealth() {
   settingsMsg.textContent = 'Menguji koneksi...';
 
   try {
+    if (location.protocol === 'https:' && url.startsWith('http://') && !url.includes('localhost') && !url.includes('127.0.0.1')) {
+      throw new Error('Halaman HTTPS tidak bisa memanggil API HTTP biasa (Mixed Content). Gunakan URL HTTPS dari Hugging Face Spaces atau Cloudflare Tunnel.');
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
     const resp = await fetch(`${url}/health`, { signal: controller.signal });
@@ -57,7 +60,10 @@ async function checkHealth() {
   } catch (err) {
     connStatus.textContent = 'Offline';
     connStatus.className = 'badge badge-offline';
-    settingsMsg.textContent = `Gagal terhubung: ${err.message}`;
+    const isLocalDefault = url.includes('localhost') || url.includes('127.0.0.1');
+    settingsMsg.textContent = isLocalDefault && location.protocol === 'https:'
+      ? 'Server backend lokal belum terhubung. Masukkan URL HTTPS backend (Hugging Face Spaces / Cloudflare Tunnel) di kolom atas.'
+      : `Gagal terhubung: ${err.message}`;
   }
 }
 
